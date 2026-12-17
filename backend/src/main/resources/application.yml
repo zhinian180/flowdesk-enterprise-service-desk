@@ -1,0 +1,67 @@
+server:
+  port: 8080
+  forward-headers-strategy: framework
+spring:
+  application:
+    name: flowdesk-api
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/flowdesk?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${DB_USERNAME:flowdesk}
+    password: ${DB_PASSWORD:flowdesk_local_2026}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:flowdesk}
+    password: ${RABBITMQ_PASSWORD:flowdesk_local_2026}
+    listener:
+      simple:
+        default-requeue-rejected: true
+        prefetch: 20
+        missing-queues-fatal: false
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: assign_id
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+security:
+  jwt:
+    # Replace with a random 32+ byte secret before exposing the app to the public internet.
+    secret: ${JWT_SECRET}
+    expiration-minutes: 720
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+logging:
+  level:
+    com.flowdesk: INFO
+
+app:
+  demo-seed: ${DEMO_SEED:true}
+  bootstrap-admin-username: ${BOOTSTRAP_ADMIN_USERNAME:}
+  bootstrap-admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  bootstrap-admin-display-name: ${BOOTSTRAP_ADMIN_DISPLAY_NAME:系统管理员}
