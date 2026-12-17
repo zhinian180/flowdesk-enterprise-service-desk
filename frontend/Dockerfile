@@ -6,7 +6,10 @@ COPY . .
 RUN npm run build
 
 FROM nginx:1.27-alpine
+COPY 05-nginx-dns-resolver.sh /docker-entrypoint.d/05-nginx-dns-resolver.sh
+RUN chmod +x /docker-entrypoint.d/05-nginx-dns-resolver.sh
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 ENV API_UPSTREAM=api:8080
+ENV NGINX_ENVSUBST_FILTER=^API_UPSTREAM$
 EXPOSE 80
