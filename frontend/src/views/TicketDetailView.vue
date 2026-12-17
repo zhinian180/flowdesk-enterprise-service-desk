@@ -9,8 +9,9 @@ import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute(); const router = useRouter(); const auth = useAuthStore()
 const detail = ref<TicketDetail | null>(null); const agents = ref<User[]>([]); const loading = ref(false)
+const detailError = ref('')
 const comment = reactive({ content: '', internalNote: false }); const worklog = reactive({ minutes: 30, description: '' })
-const assigneeId = ref<number>()
+const assigneeId = ref<string>()
 const t = computed(() => detail.value?.ticket)
 const staffActions = computed(() => {
   const status = t.value?.status
@@ -25,8 +26,14 @@ const staffActions = computed(() => {
 })
 async function load() {
   loading.value = true
-  try { detail.value = await get<TicketDetail>(`/tickets/${route.params.id}`); assigneeId.value = detail.value.ticket.assigneeId }
-  finally { loading.value = false }
+  detailError.value = ''
+  try {
+    detail.value = await get<TicketDetail>(`/tickets/${route.params.id}`)
+    assigneeId.value = detail.value.ticket.assigneeId
+  } catch (error) {
+    detail.value = null
+    detailError.value = error instanceof Error ? error.message : '工单详情暂时无法加载，请稍后重试。'
+  } finally { loading.value = false }
 }
 async function loadAgents() { if (auth.isStaff) agents.value = await get<User[]>('/users', { role: 'AGENT' }) }
 async function changeStatus(status: string) {
@@ -74,5 +81,9 @@ watch(() => route.params.id, () => load())
       </aside>
     </div>
   </div>
+  <el-empty v-else-if="detailError && !loading" :description="detailError">
+    <el-button type="primary" @click="router.push('/tickets')">返回工单列表</el-button>
+    <el-button @click="load">重试</el-button>
+  </el-empty>
   <el-skeleton v-else :rows="8" animated />
 </template>
